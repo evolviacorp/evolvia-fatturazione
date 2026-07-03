@@ -33,14 +33,38 @@ function CategoriaBadge({ categoria }) {
   )
 }
 
-function FilterBar({ filtroGruppo, setFiltroGruppo, filtroStato, setFiltroStato, search, setSearch, categorieSpese }) {
+function FilterBar({
+  filtroGruppo, setFiltroGruppo,
+  filtroStato, setFiltroStato,
+  search, setSearch,
+  searchDescrizione, setSearchDescrizione,
+  dataDal, setDataDal,
+  dataAl, setDataAl,
+  importoMin, setImportoMin,
+  importoMax, setImportoMax,
+  categorieSpese,
+}) {
+  const hasFiltri = filtroGruppo || filtroStato || search || searchDescrizione || dataDal || dataAl || importoMin || importoMax
+
+  function resetFiltri() {
+    setFiltroGruppo(''); setFiltroStato(''); setSearch(''); setSearchDescrizione('')
+    setDataDal(''); setDataAl(''); setImportoMin(''); setImportoMax('')
+  }
+
   return (
-    <div className="flex flex-wrap gap-3 mb-4">
+    <div className="flex flex-wrap items-end gap-3 mb-4">
       <input
         type="text"
         value={search}
         onChange={e => setSearch(e.target.value)}
         placeholder="Cerca fornitore…"
+        className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"
+      />
+      <input
+        type="text"
+        value={searchDescrizione}
+        onChange={e => setSearchDescrizione(e.target.value)}
+        placeholder="Cerca descrizione…"
         className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"
       />
       <select
@@ -62,9 +86,53 @@ function FilterBar({ filtroGruppo, setFiltroGruppo, filtroStato, setFiltroStato,
         <option value="pagate">Pagate</option>
         <option value="da_pagare">Da pagare</option>
       </select>
-      {(filtroGruppo || filtroStato || search) && (
+      <div className="flex items-end gap-1.5">
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Dal
+          <input
+            type="date"
+            value={dataDal}
+            onChange={e => setDataDal(e.target.value)}
+            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Al
+          <input
+            type="date"
+            value={dataAl}
+            onChange={e => setDataAl(e.target.value)}
+            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </label>
+      </div>
+      <div className="flex items-end gap-1.5">
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Min €
+          <input
+            type="number"
+            step="0.01"
+            value={importoMin}
+            onChange={e => setImportoMin(e.target.value)}
+            placeholder="0"
+            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm w-24 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Max €
+          <input
+            type="number"
+            step="0.01"
+            value={importoMax}
+            onChange={e => setImportoMax(e.target.value)}
+            placeholder="∞"
+            className="px-3 py-1.5 border border-slate-300 rounded-lg text-sm w-24 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </label>
+      </div>
+      {hasFiltri && (
         <button
-          onClick={() => { setFiltroGruppo(''); setFiltroStato(''); setSearch('') }}
+          onClick={resetFiltri}
           className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-800 border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
         >
           Rimuovi filtri ✕
@@ -106,6 +174,11 @@ export default function Spese() {
   const [filtroGruppo, setFiltroGruppo] = useState('')
   const [filtroStato, setFiltroStato] = useState('')
   const [search, setSearch] = useState('')
+  const [searchDescrizione, setSearchDescrizione] = useState('')
+  const [dataDal, setDataDal] = useState('')
+  const [dataAl, setDataAl] = useState('')
+  const [importoMin, setImportoMin] = useState('')
+  const [importoMax, setImportoMax] = useState('')
 
   function openNew() { setEditing(null); setModalOpen(true) }
   function openEdit(s) { setEditing(s); setModalOpen(true) }
@@ -153,14 +226,22 @@ export default function Spese() {
 
   // Filtri
   const speseFiltrate = useMemo(() => {
+    const min = importoMin !== '' ? parseFloat(importoMin) : null
+    const max = importoMax !== '' ? parseFloat(importoMax) : null
+
     return spese.filter(s => {
       if (search && !s.fornitore.toLowerCase().includes(search.toLowerCase())) return false
+      if (searchDescrizione && !(s.descrizione ?? '').toLowerCase().includes(searchDescrizione.toLowerCase())) return false
       if (filtroGruppo && findGruppo(s.categoria) !== filtroGruppo) return false
       if (filtroStato === 'pagate' && !s.pagata) return false
       if (filtroStato === 'da_pagare' && s.pagata) return false
+      if (dataDal && s.data_documento < dataDal) return false
+      if (dataAl && s.data_documento > dataAl) return false
+      if (min !== null && !Number.isNaN(min) && (s.importo ?? 0) < min) return false
+      if (max !== null && !Number.isNaN(max) && (s.importo ?? 0) > max) return false
       return true
     })
-  }, [spese, search, filtroGruppo, filtroStato])
+  }, [spese, search, searchDescrizione, filtroGruppo, filtroStato, dataDal, dataAl, importoMin, importoMax])
 
   // Totali (sulle spese filtrate)
   const totImporto = speseFiltrate.reduce((s, x) => s + (x.importo ?? 0), 0)
@@ -222,6 +303,11 @@ export default function Spese() {
           filtroGruppo={filtroGruppo} setFiltroGruppo={setFiltroGruppo}
           filtroStato={filtroStato} setFiltroStato={setFiltroStato}
           search={search} setSearch={setSearch}
+          searchDescrizione={searchDescrizione} setSearchDescrizione={setSearchDescrizione}
+          dataDal={dataDal} setDataDal={setDataDal}
+          dataAl={dataAl} setDataAl={setDataAl}
+          importoMin={importoMin} setImportoMin={setImportoMin}
+          importoMax={importoMax} setImportoMax={setImportoMax}
           categorieSpese={categorieSpese}
         />
       )}
@@ -238,7 +324,10 @@ export default function Spese() {
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <p className="text-slate-500 text-sm">Nessuna spesa corrisponde ai filtri selezionati</p>
             <button
-              onClick={() => { setFiltroGruppo(''); setFiltroStato(''); setSearch('') }}
+              onClick={() => {
+                setFiltroGruppo(''); setFiltroStato(''); setSearch(''); setSearchDescrizione('')
+                setDataDal(''); setDataAl(''); setImportoMin(''); setImportoMax('')
+              }}
               className="mt-2 text-xs text-blue-600 hover:underline"
             >
               Rimuovi filtri
