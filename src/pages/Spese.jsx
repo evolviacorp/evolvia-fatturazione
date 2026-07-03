@@ -237,8 +237,9 @@ export default function Spese() {
       if (filtroStato === 'da_pagare' && s.pagata) return false
       if (dataDal && s.data_documento < dataDal) return false
       if (dataAl && s.data_documento > dataAl) return false
-      if (min !== null && !Number.isNaN(min) && (s.importo ?? 0) < min) return false
-      if (max !== null && !Number.isNaN(max) && (s.importo ?? 0) > max) return false
+      const totaleDoc = (s.importo ?? 0) + (s.iva_importo ?? 0)
+      if (min !== null && !Number.isNaN(min) && totaleDoc < min) return false
+      if (max !== null && !Number.isNaN(max) && totaleDoc > max) return false
       return true
     })
   }, [spese, search, searchDescrizione, filtroGruppo, filtroStato, dataDal, dataAl, importoMin, importoMax])
