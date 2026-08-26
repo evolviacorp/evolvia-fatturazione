@@ -71,6 +71,7 @@ export default function WizardFatturaEntrata({ editing, agentiList, onSave, onCl
   )
 
   const baseSoci = Math.round((imponibile - totaleGirato) * 100) / 100
+  const isNdc = formData.ndc_collegata && n(formData.ndc_importo) > 0
 
   function onChange(key, value) {
     setFormData(prev => ({ ...prev, [key]: value }))
@@ -102,6 +103,7 @@ export default function WizardFatturaEntrata({ editing, agentiList, onSave, onCl
   }
 
   function validateStep3() {
+    if (isNdc) return {}
     const errs = {}
     const somma = SOCI.reduce((s, soc) => s + n(formData.quote_soci[soc]), 0)
     if (Math.abs(somma - baseSoci) > 0.01) {
@@ -149,7 +151,7 @@ export default function WizardFatturaEntrata({ editing, agentiList, onSave, onCl
           importo_girato: n(q.importo_girato),
         })),
         quote_soci: Object.fromEntries(
-          SOCI.map(s => [s, n(formData.quote_soci[s])])
+          SOCI.map(s => [s, isNdc ? 0 : n(formData.quote_soci[s])])
         ),
       })
       onClose()
@@ -194,13 +196,25 @@ export default function WizardFatturaEntrata({ editing, agentiList, onSave, onCl
           />
         )}
         {step === 3 && (
-          <Step4QuoteSoci
-            data={formData}
-            imponibile={imponibile}
-            totaleGiratoAgenti={totaleGirato}
-            onChange={onChange}
-            errors={stepErrors}
-          />
+          isNdc ? (
+            <div className="flex flex-col items-center justify-center text-center py-16 px-6 bg-amber-50 border border-amber-200 rounded-xl">
+              <div className="text-3xl mb-3">🧾</div>
+              <p className="text-amber-800 font-medium">
+                Fattura annullata da nota di credito — nessuna distribuzione richiesta
+              </p>
+              <p className="text-amber-600 text-sm mt-1">
+                Le quote soci verranno salvate a zero.
+              </p>
+            </div>
+          ) : (
+            <Step4QuoteSoci
+              data={formData}
+              imponibile={imponibile}
+              totaleGiratoAgenti={totaleGirato}
+              onChange={onChange}
+              errors={stepErrors}
+            />
+          )
         )}
       </div>
 
