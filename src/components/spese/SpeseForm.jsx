@@ -181,6 +181,10 @@ export default function SpeseForm({ editing, onSubmit, onCancel, loading }) {
   const r2 = Math.round((importo - q2 * 2) * 100) / 100
   const quote5050 = { riccardo: q2 + r2, mattia: q2, sergio: 0 }
 
+  // Quote 100% su un solo socio
+  const quoteSoloRiccardo = { riccardo: importo, mattia: 0, sergio: 0 }
+  const quoteSoloMattia   = { riccardo: 0, mattia: importo, sergio: 0 }
+
   // Custom sum
   const qR = parseFloat(watch('quote_riccardo')) || 0
   const qM = parseFloat(watch('quote_mattia'))   || 0
@@ -198,12 +202,12 @@ export default function SpeseForm({ editing, onSubmit, onCancel, loading }) {
     }
   }
 
-  function applyQuote5050() {
+  function applyQuotePreset(preset) {
     setValue('ripartizione_tipo', 'custom')
     clearErrors('quote_riccardo')
-    setValue('quote_riccardo', quote5050.riccardo)
-    setValue('quote_mattia',   quote5050.mattia)
-    setValue('quote_sergio',   quote5050.sergio)
+    setValue('quote_riccardo', preset.riccardo)
+    setValue('quote_mattia',   preset.mattia)
+    setValue('quote_sergio',   preset.sergio)
   }
 
   function submitHandler(values) {
@@ -375,8 +379,14 @@ export default function SpeseForm({ editing, onSubmit, onCancel, loading }) {
               <ToggleBtn active={ripartizioneTipo === 'uguale'} onClick={() => switchRipartizione('uguale')}>
                 ⅓ Uguale tra i soci
               </ToggleBtn>
-              <ToggleBtn active={false} onClick={applyQuote5050}>
+              <ToggleBtn active={false} onClick={() => applyQuotePreset(quote5050)}>
                 ½ Rick/Mat
+              </ToggleBtn>
+              <ToggleBtn active={false} onClick={() => applyQuotePreset(quoteSoloRiccardo)}>
+                Solo Riccardo
+              </ToggleBtn>
+              <ToggleBtn active={false} onClick={() => applyQuotePreset(quoteSoloMattia)}>
+                Solo Mattia
               </ToggleBtn>
               <ToggleBtn active={ripartizioneTipo === 'custom'} onClick={() => switchRipartizione('custom')}>
                 Personalizzata
