@@ -176,6 +176,11 @@ export default function SpeseForm({ editing, onSubmit, onCancel, loading }) {
   const r = Math.round((importo - q * 3) * 100) / 100
   const quoteUguali = { riccardo: q + r, mattia: q, sergio: q }
 
+  // Quote 50/50 Riccardo/Mattia, 0% Sergio
+  const q2 = Math.round(importo / 2 * 100) / 100
+  const r2 = Math.round((importo - q2 * 2) * 100) / 100
+  const quote5050 = { riccardo: q2 + r2, mattia: q2, sergio: 0 }
+
   // Custom sum
   const qR = parseFloat(watch('quote_riccardo')) || 0
   const qM = parseFloat(watch('quote_mattia'))   || 0
@@ -191,6 +196,14 @@ export default function SpeseForm({ editing, onSubmit, onCancel, loading }) {
       setValue('quote_mattia',   quoteUguali.mattia)
       setValue('quote_sergio',   quoteUguali.sergio)
     }
+  }
+
+  function applyQuote5050() {
+    setValue('ripartizione_tipo', 'custom')
+    clearErrors('quote_riccardo')
+    setValue('quote_riccardo', quote5050.riccardo)
+    setValue('quote_mattia',   quote5050.mattia)
+    setValue('quote_sergio',   quote5050.sergio)
   }
 
   function submitHandler(values) {
@@ -361,6 +374,9 @@ export default function SpeseForm({ editing, onSubmit, onCancel, loading }) {
             <div className="flex gap-2">
               <ToggleBtn active={ripartizioneTipo === 'uguale'} onClick={() => switchRipartizione('uguale')}>
                 ⅓ Uguale tra i soci
+              </ToggleBtn>
+              <ToggleBtn active={false} onClick={applyQuote5050}>
+                ½ Rick/Mat
               </ToggleBtn>
               <ToggleBtn active={ripartizioneTipo === 'custom'} onClick={() => switchRipartizione('custom')}>
                 Personalizzata
