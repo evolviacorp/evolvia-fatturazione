@@ -177,14 +177,7 @@ export default function FattureEntrata() {
                           {fattura.numero_fattura || <span className="text-slate-300">—</span>}
                         </td>
                         <td className="px-4 py-3 font-medium text-slate-900">
-                          <div className="flex items-center gap-1.5">
-                            {fattura.cliente}
-                            {(fattura.ndc_numero || fattura.ndc_importo > 0) && (
-                              <span title={`NDC${fattura.ndc_numero ? ' ' + fattura.ndc_numero : ''}${fattura.ndc_importo > 0 ? ' — ' + formatCurrency(fattura.ndc_importo) : ''}`}>
-                                <Badge color="amber">NDC</Badge>
-                              </span>
-                            )}
-                          </div>
+                          {fattura.cliente}
                         </td>
                         <td className="px-4 py-3 text-right font-medium text-slate-800">
                           {formatCurrency(fattura.imponibile)}
@@ -213,20 +206,32 @@ export default function FattureEntrata() {
                           )}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <label
-                            className="inline-flex items-center gap-1.5 cursor-pointer select-none"
-                            title={fattura.pagata ? 'Pagata — clicca per segnare come da incassare' : 'Da incassare — clicca per segnare come pagata'}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={!!fattura.pagata}
-                              onChange={() => handleTogglePagata(fattura)}
-                              className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
-                            />
-                            <span className={`text-xs font-medium ${fattura.pagata ? 'text-emerald-600' : 'text-amber-600'}`}>
-                              {fattura.pagata ? 'Pagata' : 'Da incassare'}
-                            </span>
-                          </label>
+                          {(fattura.ndc_numero || fattura.ndc_importo > 0) ? (
+                            <div
+                              className="inline-flex flex-col items-center gap-0.5"
+                              title={fattura.ndc_numero ? `NDC ${fattura.ndc_numero}` : 'Nota di credito collegata'}
+                            >
+                              <Badge color="red">Nota di credito</Badge>
+                              {fattura.ndc_numero && (
+                                <span className="text-[10px] text-slate-400">NDC {fattura.ndc_numero}</span>
+                              )}
+                            </div>
+                          ) : (
+                            <label
+                              className="inline-flex items-center gap-1.5 cursor-pointer select-none"
+                              title={fattura.pagata ? 'Pagata — clicca per segnare come da incassare' : 'Da incassare — clicca per segnare come pagata'}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={!!fattura.pagata}
+                                onChange={() => handleTogglePagata(fattura)}
+                                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                              />
+                              <span className={`text-xs font-medium ${fattura.pagata ? 'text-emerald-600' : 'text-amber-600'}`}>
+                                {fattura.pagata ? 'Pagata' : 'Da incassare'}
+                              </span>
+                            </label>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1">
