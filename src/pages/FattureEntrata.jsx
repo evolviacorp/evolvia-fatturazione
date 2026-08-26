@@ -177,7 +177,14 @@ export default function FattureEntrata() {
                           {fattura.numero_fattura || <span className="text-slate-300">—</span>}
                         </td>
                         <td className="px-4 py-3 font-medium text-slate-900">
-                          {fattura.cliente}
+                          <div className="flex items-center gap-1.5">
+                            {fattura.cliente}
+                            {(fattura.ndc_numero || fattura.ndc_importo > 0) && (
+                              <span title={`NDC${fattura.ndc_numero ? ' ' + fattura.ndc_numero : ''}${fattura.ndc_importo > 0 ? ' — ' + formatCurrency(fattura.ndc_importo) : ''}`}>
+                                <Badge color="amber">NDC</Badge>
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-right font-medium text-slate-800">
                           {formatCurrency(fattura.imponibile)}

@@ -15,11 +15,16 @@ function buildInitialState(editing) {
 
     return {
       data: editing.data,
+      data_pagamento: editing.data_pagamento ?? '',
       numero_fattura: editing.numero_fattura ?? '',
       cliente: editing.cliente,
       descrizione: editing.descrizione ?? '',
       imponibile: String(editing.imponibile),
       iva_pct: String(editing.iva_pct),
+      ritenuta_acconto: editing.ritenuta_acconto ? String(editing.ritenuta_acconto) : '',
+      ndc_collegata: !!(editing.ndc_numero || editing.ndc_importo > 0),
+      ndc_numero: editing.ndc_numero ?? '',
+      ndc_importo: editing.ndc_importo ? String(editing.ndc_importo) : '',
       note: editing.note ?? '',
       quote_agenti: (editing.fatture_entrata_quote_agenti ?? []).map(q => ({
         _key: q.id,
@@ -36,11 +41,16 @@ function buildInitialState(editing) {
 
   return {
     data: format(new Date(), 'yyyy-MM-dd'),
+    data_pagamento: '',
     numero_fattura: '',
     cliente: '',
     descrizione: '',
     imponibile: '',
     iva_pct: '22',
+    ritenuta_acconto: '',
+    ndc_collegata: false,
+    ndc_numero: '',
+    ndc_importo: '',
     note: '',
     quote_agenti: [],
     quote_soci: { riccardo: '', mattia: '', sergio: '' },
@@ -72,6 +82,10 @@ export default function WizardFatturaEntrata({ editing, agentiList, onSave, onCl
     if (!formData.data) errs.data = 'Data obbligatoria'
     if (!formData.cliente.trim()) errs.cliente = 'Cliente obbligatorio'
     if (!(n(formData.imponibile) > 0)) errs.imponibile = 'Importo deve essere maggiore di 0'
+    if (n(formData.ritenuta_acconto) < 0) errs.ritenuta_acconto = 'Importo non valido'
+    if (formData.ndc_collegata && !(n(formData.ndc_importo) > 0)) {
+      errs.ndc_importo = 'Importo NDC deve essere maggiore di 0'
+    }
     return errs
   }
 
@@ -119,11 +133,15 @@ export default function WizardFatturaEntrata({ editing, agentiList, onSave, onCl
       await onSave({
         fattura: {
           data: formData.data,
+          data_pagamento: formData.data_pagamento || null,
           numero_fattura: formData.numero_fattura || null,
           cliente: formData.cliente.trim(),
           descrizione: formData.descrizione || null,
           imponibile: n(formData.imponibile),
           iva_pct: n(formData.iva_pct),
+          ritenuta_acconto: n(formData.ritenuta_acconto),
+          ndc_numero: formData.ndc_collegata ? (formData.ndc_numero || null) : null,
+          ndc_importo: formData.ndc_collegata ? n(formData.ndc_importo) : 0,
           note: formData.note || null,
         },
         quote_agenti: formData.quote_agenti.map(q => ({
